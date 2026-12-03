@@ -44,7 +44,12 @@ def main():
         page.on('pageerror', lambda e: (errors.append(str(e)), print('PAGE ERROR', e, flush=True)))
         page.on('console', lambda m: (errors.append(m.text), print('CONSOLE ERROR', m.text, flush=True)) if m.type == 'error' else None)
 
-        page.goto(f'http://{HOST}/', wait_until='load', timeout=15000)
+        page.goto(f'http://{HOST}/?seed=939', wait_until='load', timeout=15000)
+        # Seed 939 deals VIPER first (missing IE, 2 vowels): the wrong vowel
+        # leaves a red slot for the lockpick to rescue without finishing the
+        # word, so the lockpick assert below (score unchanged) is exact.
+        # An unseeded deal can open with a 1-vowel word, where the lockpick
+        # legitimately finishes the word (+100) and the assert would flake.
         page.wait_for_function("document.documentElement.dataset.ready === 'true'", timeout=5000)
         assert state(page)['screen'] == 'menu', state(page)
         print('menu OK', flush=True)

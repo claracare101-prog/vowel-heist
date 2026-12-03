@@ -35,6 +35,17 @@ window.__vowelHeist = {
     const word = game.round?.words?.[game.round.wordIndex];
     return word ? word.missing.slice(word.typed) : null;
   },
+  /** The round's Vault Word: its remaining vowels, focus and solved state (playtest hook). */
+  get vault() {
+    const round = game.round;
+    if (!round) return null;
+    return {
+      word: round.vault.word,
+      missing: round.vault.missing.slice(round.vault.typed),
+      focus: round.vaultFocus,
+      solved: round.vaultSolved,
+    };
+  },
 };
 
 if (shot) {

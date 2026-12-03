@@ -11,9 +11,10 @@ import {
   STREAK_FOR_X3,
   TIME_BONUS_SECONDS,
   TIME_PENALTY_SECONDS,
+  VAULT_WORD_BONUS,
   WORDS_PER_ROUND,
 } from './config.js';
-import { dealWords, maskWord } from './words.js';
+import { dealVaultWord, dealWords, maskWord } from './words.js';
 
 export const ROUND_PLAYING = 'playing';
 export const ROUND_DONE = 'done';
@@ -31,6 +32,10 @@ export function multiplierFor(streak) {
  */
 export function createRound(rng, roundNumber) {
   const dealt = dealWords(rng, roundNumber, WORDS_PER_ROUND);
+  // The Vault Word: one long word per round, every vowel stolen, dealt from
+  // the same seeded stream so a seed replays it exactly.
+  const vaultEntry = dealVaultWord(rng, dealt.map((entry) => entry.w));
+  const vaultMasked = maskWord(vaultEntry.w, 99);
   return {
     roundNumber,
     status: ROUND_PLAYING,
@@ -55,6 +60,20 @@ export function createRound(rng, roundNumber) {
       };
     }),
     wordIndex: 0,
+    // The Vault Word: a long bonus word on the side of the round. Solving it
+    // pays VAULT_WORD_BONUS on top of the per-vowel points; ignoring it costs
+    // nothing — the round still ends on the five regular words.
+    vault: {
+      word: vaultEntry.w,
+      hint: vaultEntry.h,
+      masked: vaultMasked.masked,
+      missing: vaultMasked.missing,
+      // Same slot states as a regular word: 'empty' | 'right' | 'wrong' | 'picked'.
+      slots: vaultMasked.missing.map(() => 'empty'),
+      typed: 0,
+    },
+    vaultFocus: false,
+    vaultSolved: false,
     // Lockpicks left this round: each one reveals the next vowel for free.
     lockpicks: LOCKPICKS_PER_ROUND,
     lockpicksUsed: 0,
@@ -75,6 +94,25 @@ export function currentWord(round) {
   return round.words[round.wordIndex] ?? null;
 }
 
+/** The word typed vowels go to: the Vault Word while it has the focus, else the current regular word. */
+export function focusedWord(round) {
+  if (round.vaultFocus && !round.vaultSolved) return round.vault;
+  return currentWord(round);
+}
+
+/** Put the focus on the Vault Word (a no-op once it is cracked). */
+export function focusVault(round) {
+  if (round.status !== ROUND_PLAYING || round.vaultSolved) return false;
+  round.vaultFocus = true;
+  return true;
+}
+
+/** Put the focus back on the current regular word. */
+export function focusMain(round) {
+  round.vaultFocus = false;
+  return true;
+}
+
 /** The next vowel the player must type for the current word. */
 export function nextMissingVowel(round) {
   const word = currentWord(round);
@@ -83,15 +121,18 @@ export function nextMissingVowel(round) {
 }
 
 /**
- * Type one vowel. Correct: the slot turns green, the streak grows, points land.
- * Wrong: the slot flashes red, three seconds are stolen back, the streak dies.
- * Finishing a word pays the word bonus, adds bonus seconds and moves on.
+ * Type one vowel into the focused word. Correct: the slot turns green, the
+ * streak grows, points land. Wrong: the slot flashes red, three seconds are
+ * stolen back, the streak dies. Finishing a regular word pays the word bonus,
+ * adds bonus seconds and moves on; cracking the Vault Word pays its +300
+ * bonus instead and the round carries on — the vault never ends the round.
  * Returns the event the feedback banner should show.
  */
 export function typeVowel(round, letter) {
   if (round.status !== ROUND_PLAYING) return round.lastEvent;
-  const word = currentWord(round);
+  const word = focusedWord(round);
   if (!word) return round.lastEvent;
+  const isVault = word === round.vault;
   const expected = word.missing[word.typed];
   if (!expected) return round.lastEvent;
 
@@ -106,6 +147,16 @@ export function typeVowel(round, letter) {
     const points = POINTS_PER_VOWEL * mult;
     round.score += points;
     if (word.typed === word.missing.length) {
+      if (isVault) {
+        round.score += VAULT_WORD_BONUS;
+        round.vaultSolved = true;
+        round.vaultFocus = false;
+        round.lastEvent = {
+          kind: 'vault',
+          text: `🔒 VAULT WORD cracked! ${word.word} +${VAULT_WORD_BONUS} bonus`,
+        };
+        return round.lastEvent;
+      }
       const bonus = POINTS_PER_WORD * mult;
       round.score += bonus;
       round.timeLeft = Math.min(ROUND_SECONDS, round.timeLeft + TIME_BONUS_SECONDS);
@@ -148,8 +199,9 @@ export function typeVowel(round, letter) {
  */
 export function useLockpick(round) {
   if (round.status !== ROUND_PLAYING) return round.lastEvent;
-  const word = currentWord(round);
+  const word = focusedWord(round);
   if (!word) return round.lastEvent;
+  const isVault = word === round.vault;
   const expected = word.missing[word.typed];
   if (!expected) return round.lastEvent;
   if (round.lockpicks <= 0) {
@@ -166,6 +218,16 @@ export function useLockpick(round) {
   word.slots[word.typed] = 'picked';
   word.typed += 1;
   if (word.typed === word.missing.length) {
+    if (isVault) {
+      round.score += VAULT_WORD_BONUS;
+      round.vaultSolved = true;
+      round.vaultFocus = false;
+      round.lastEvent = {
+        kind: 'pick',
+        text: `🔓 Lockpick! ${expected} revealed — VAULT WORD cracked! ${word.word} +${VAULT_WORD_BONUS} bonus`,
+      };
+      return round.lastEvent;
+    }
     const mult = multiplierFor(round.streak);
     const bonus = POINTS_PER_WORD * mult;
     round.score += bonus;

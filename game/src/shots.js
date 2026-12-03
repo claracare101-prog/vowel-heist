@@ -33,7 +33,12 @@ export function stageShot(name, game) {
   // stolen, so the frame shows the game's escalation, not just round 1.
   game.startRound(name === 'streak' ? 3 : 1);
   if (name === 'results') {
-    // A clean full round: every word solved, no misses.
+    // A clean full round — with the Vault Word cracked in the middle, so the
+    // results frame shows the +300 bonus line and the bigger score.
+    for (let i = 0; i < 4; i += 1) solveCurrentWord(game);
+    game.focusVault();
+    const vault = game.round.vault;
+    for (const vowel of vault.missing.slice()) game.playVowel(vowel);
     while (game.screen === 'play') solveCurrentWord(game);
     return;
   }

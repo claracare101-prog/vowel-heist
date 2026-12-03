@@ -18,7 +18,7 @@ HOST = 'vowelheist.local'
 
 
 def state(page):
-    return page.evaluate("({screen: __vowelHeist.screen, score: __vowelHeist.score, timeLeft: __vowelHeist.timeLeft, streak: __vowelHeist.streak, lockpicks: __vowelHeist.lockpicks, missing: __vowelHeist.missing})")
+    return page.evaluate("({screen: __vowelHeist.screen, score: __vowelHeist.score, timeLeft: __vowelHeist.timeLeft, streak: __vowelHeist.streak, lockpicks: __vowelHeist.lockpicks, missing: __vowelHeist.missing, vault: __vowelHeist.vault})")
 
 
 def main():
@@ -96,6 +96,28 @@ def main():
         assert 'picked' in page.evaluate("document.getElementById('tiles').innerHTML"), 'no picked tile'
         print('lockpick key OK', s, flush=True)
 
+        # Vault Word with V: focus toggles, then cracking it pays +300.
+        # Seed 939's vault is TELEPHONE (missing EEOE, all vowels stolen).
+        assert s['vault']['word'] == 'TELEPHONE' and len(s['vault']['missing']) == 4, s['vault']
+        page.keyboard.press('v')
+        page.wait_for_timeout(120)
+        assert state(page)['vault']['focus'] is True, state(page)
+        assert 'focused' in page.evaluate("document.getElementById('vault').className"), 'vault panel not focused'
+        page.keyboard.press('v')
+        page.wait_for_timeout(120)
+        assert state(page)['vault']['focus'] is False, state(page)
+        print('vault focus toggle OK', flush=True)
+        page.keyboard.press('v')
+        page.wait_for_timeout(120)
+        before = state(page)
+        for vowel in state(page)['vault']['missing'] or []:
+            page.keyboard.press(vowel)
+            page.wait_for_timeout(60)
+        s = state(page)
+        assert s['vault']['solved'] is True and s['score'] >= before['score'] + 300, s
+        assert 'CRACKED' in page.evaluate("document.getElementById('vault').innerText"), 'vault panel shows no crack'
+        print('vault cracked for +300 OK', s, flush=True)
+
         guard = 0
         while state(page)['screen'] == 'play' and guard < 60:
             for vowel in state(page)['missing'] or []:
@@ -111,6 +133,9 @@ def main():
         words = page.evaluate("document.getElementById('solved-list').innerText")
         assert '✓' in words and len(words.splitlines()) == 5, words
         print('results word list OK:', words.replace('\n', ' | '), flush=True)
+        vault_line = page.evaluate("document.getElementById('results-vault').innerText")
+        assert 'VAULT WORD CRACKED' in vault_line and '+300' in vault_line, vault_line
+        print('results vault line OK:', vault_line, flush=True)
         page.click('[data-action="next-round"]')
         page.wait_for_timeout(150)
         s = state(page)

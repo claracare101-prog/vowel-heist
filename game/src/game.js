@@ -3,8 +3,8 @@
 // rules and tells the renderer what to paint — nothing else.
 import { BEST_KEY } from './config.js';
 import { createRandom } from './random.js';
-import { createRound, currentWord, ROUND_DONE, tick, typeVowel, useLockpick } from './round.js';
-import { ACTION_CONFIRM, ACTION_LOCKPICK, ACTION_PAUSE, createInput } from './input.js';
+import { createRound, currentWord, ROUND_DONE, focusMain, focusVault, tick, typeVowel, useLockpick } from './round.js';
+import { ACTION_CONFIRM, ACTION_LOCKPICK, ACTION_PAUSE, ACTION_VAULT, createInput } from './input.js';
 import {
   SCREEN_HOWTO,
   SCREEN_MENU,
@@ -122,10 +122,26 @@ export function createGame(options = {}) {
     if (round.status === ROUND_DONE) endRound();
   }
 
+  /** Switch the typing focus between the main word and the Vault Word. */
+  function toggleVaultFocus() {
+    if (screen !== SCREEN_PLAY || !round) return;
+    if (round.vaultFocus) focusMain(round);
+    else focusVault(round);
+    renderer.paintPlay(round);
+    renderer.announce(
+      round.vaultFocus
+        ? `Vault Word: ${round.vault.masked}. Hint: ${round.vault.hint}.`
+        : 'Back to the main word.',
+    );
+  }
+
   function handleActions() {
     const actions = input.takeActions();
     if (actions & ACTION_LOCKPICK) {
       if (screen === SCREEN_PLAY) playLockpick();
+    }
+    if (actions & ACTION_VAULT) {
+      if (screen === SCREEN_PLAY) toggleVaultFocus();
     }
     if (actions & ACTION_PAUSE) {
       if (screen === SCREEN_PLAY) pauseGame();
@@ -164,7 +180,13 @@ export function createGame(options = {}) {
     else if (action === 'menu') goMenu();
     else if (action === 'pause') pauseGame();
     else if (action === 'lockpick') playLockpick();
-    else if (action === 'resume') resumeGame();
+    else if (action === 'vault') toggleVaultFocus();
+    else if (action === 'focus-main') {
+      if (round) {
+        focusMain(round);
+        renderer.paintPlay(round);
+      }
+    } else if (action === 'resume') resumeGame();
     else if (action === 'next-round') startRound(roundNumber + 1);
   });
 
@@ -193,5 +215,16 @@ export function createGame(options = {}) {
     playVowel,
     playLockpick,
     endRound,
+    /** Vault focus, for the shot stager and playtests: drive the real game. */
+    focusVault() {
+      if (screen !== SCREEN_PLAY || !round) return;
+      focusVault(round);
+      renderer.paintPlay(round);
+    },
+    focusMain() {
+      if (screen !== SCREEN_PLAY || !round) return;
+      focusMain(round);
+      renderer.paintPlay(round);
+    },
   };
 }

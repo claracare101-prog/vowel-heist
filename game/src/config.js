@@ -16,6 +16,12 @@ export const LOCKPICKS_PER_ROUND = 2;
 /** Bonus for a solved round with zero misses: the clean getaway. */
 export const CLEAN_GETAWAY_BONUS = 250;
 
+/** Bonus for cracking the round's Vault Word: one long word, all vowels stolen. */
+export const VAULT_WORD_BONUS = 300;
+
+/** Shortest word the vault deals: the Vault Word is always a long word. */
+export const VAULT_MIN_LENGTH = 8;
+
 /** Streak of correct vowels needed before the multiplier steps up. */
 export const STREAK_FOR_X2 = 4;
 export const STREAK_FOR_X3 = 8;

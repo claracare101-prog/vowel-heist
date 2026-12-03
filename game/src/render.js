@@ -1,7 +1,7 @@
 // The renderer: every screen is plain DOM, painted from the game state. It owns
 // the tiles, the HUD numbers, the feedback banner and the results list — the game
 // loop never touches the DOM itself.
-import { CLEAN_GETAWAY_BONUS, VOWELS } from './config.js';
+import { CLEAN_GETAWAY_BONUS, VAULT_WORD_BONUS, VOWELS } from './config.js';
 import { currentWord, multiplierFor } from './round.js';
 import { secondsLeft, streakLabel, timeFraction, timerClass, wordProgress } from './hud.js';
 
@@ -67,6 +67,9 @@ export function createRenderer() {
   function paintTiles(round) {
     const box = el('tiles');
     box.replaceChildren();
+    // While the Vault Word has the focus, the main word dims and its next
+    // blank stops pulsing — the pulse belongs to the word being typed.
+    box.classList.toggle('dim', round.vaultFocus && !round.vaultSolved);
     const word = currentWord(round);
     if (!word) return;
     let slot = 0;
@@ -74,7 +77,7 @@ export function createRenderer() {
       const letter = word.word[i];
       if (word.masked[i] === '_') {
         const state = word.slots[slot];
-        const isCurrent = slot === word.typed && state !== 'wrong';
+        const isCurrent = !round.vaultFocus && slot === word.typed && state !== 'wrong';
         // A wrong guess shows the guessed letter in red on its slot.
         const shownLetter = state === 'wrong' ? round.lastGuess ?? letter : letter;
         box.appendChild(tile(shownLetter, state === 'empty' ? 'blank' : state, isCurrent));
@@ -140,6 +143,49 @@ export function createRenderer() {
     button.disabled = round.lockpicks <= 0;
   }
 
+  /** The Vault Word panel: the round's long bonus word, all vowels stolen. */
+  function paintVault(round) {
+    const panel = el('vault');
+    const vault = round.vault;
+    panel.classList.toggle('focused', round.vaultFocus && !round.vaultSolved);
+    panel.classList.toggle('solved', round.vaultSolved);
+    panel.replaceChildren();
+    const label = document.createElement('div');
+    label.className = 'vault-label';
+    label.textContent = round.vaultSolved
+      ? `🔒 VAULT WORD CRACKED: ${vault.word} ✓ +${VAULT_WORD_BONUS}`
+      : `🔒 VAULT WORD · CRACK IT FOR +${VAULT_WORD_BONUS} BONUS`;
+    panel.appendChild(label);
+    if (!round.vaultSolved) {
+      const tilesBox = document.createElement('div');
+      tilesBox.className = 'vault-tiles';
+      let slot = 0;
+      for (let i = 0; i < vault.word.length; i += 1) {
+        const letter = vault.word[i];
+        if (vault.masked[i] === '_') {
+          const state = vault.slots[slot];
+          const isCurrent = round.vaultFocus && slot === vault.typed && state !== 'wrong';
+          const shownLetter = state === 'wrong' ? round.lastGuess ?? letter : letter;
+          tilesBox.appendChild(tile(shownLetter, state === 'empty' ? 'blank' : state, isCurrent));
+          slot += 1;
+        } else {
+          tilesBox.appendChild(tile(letter, 'letter', false));
+        }
+      }
+      panel.appendChild(tilesBox);
+      const hint = document.createElement('div');
+      hint.className = 'vault-hint';
+      hint.innerHTML = `Hint: <b>${vault.hint}</b>`;
+      panel.appendChild(hint);
+      const foot = document.createElement('div');
+      foot.className = 'vault-foot';
+      foot.textContent = round.vaultFocus
+        ? 'TYPING HERE — press V or tap the main word to go back'
+        : 'Press V or tap here to crack it — every vowel stolen';
+      panel.appendChild(foot);
+    }
+  }
+
   function paintPlay(round) {
     const word = currentWord(round);
     el('play-round').textContent =
@@ -151,6 +197,7 @@ export function createRenderer() {
     paintFeedback(round);
     paintLoot(round);
     paintLockpick(round);
+    paintVault(round);
   }
 
   function paintResults(round, best, isNewBest) {
@@ -166,6 +213,11 @@ export function createRenderer() {
     el('results-bonus').textContent = round.cleanGetaway
       ? `★ CLEAN GETAWAY — no misses this round: +${CLEAN_GETAWAY_BONUS} bonus ★`
       : '';
+    const vaultLine = el('results-vault');
+    vaultLine.textContent = round.vaultSolved
+      ? `🔒 VAULT WORD CRACKED: ${round.vault.word} ✓ +${VAULT_WORD_BONUS} bonus`
+      : `🔒 VAULT WORD: ${round.vault.word} ✗ — the +${VAULT_WORD_BONUS} stayed locked in the vault`;
+    vaultLine.classList.toggle('missed', !round.vaultSolved);
     el('stat-words').textContent = `${round.wordsSolved.length} / ${round.words.length}`;
     el('stat-vowels').textContent = String(round.vowelsRecovered);
     el('stat-streak').textContent = `x${multiplierFor(round.bestStreak)} · ${round.bestStreak}`;

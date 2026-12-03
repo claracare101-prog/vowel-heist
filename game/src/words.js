@@ -1,7 +1,7 @@
 // The word bank: common English words with a one-line hint each, written for this
 // game. Grouped by length so rounds can deal short words first and longer ones
 // later. Every word has at least one vowel for the thief to steal.
-import { lengthWindow, maxStolenVowels } from './config.js';
+import { VAULT_MIN_LENGTH, lengthWindow, maxStolenVowels } from './config.js';
 
 export const WORDS = [
   // ---- 4 letters ----
@@ -297,10 +297,16 @@ export function dealWords(rng, roundNumber, count) {
 }
 
 /**
- * Hide a word's vowels behind blanks. The thief steals the first N vowels
- * (N grows with the round), so the player always types the missing vowels in
- * reading order. Returns the masked letters plus the stolen vowels in order.
+ * Deal the round's Vault Word: one long word (8+ letters) that is NOT one of
+ * the round's five, with every vowel stolen. It is a side challenge, not a
+ * sixth regular word — the round still ends on the five — so a player who
+ * never touches it scores exactly what they scored before.
  */
+export function dealVaultWord(rng, exclude) {
+  const pool = WORDS.filter((entry) => entry.w.length >= VAULT_MIN_LENGTH && !exclude.includes(entry.w));
+  const shuffled = rng.shuffle(pool);
+  return shuffled[0];
+}
 export function maskWord(word, roundNumber) {
   const positions = vowelPositions(word);
   const steal = Math.min(maxStolenVowels(roundNumber), positions.length);

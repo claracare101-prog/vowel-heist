@@ -150,11 +150,22 @@ export function createRenderer() {
     panel.classList.toggle('focused', round.vaultFocus && !round.vaultSolved);
     panel.classList.toggle('solved', round.vaultSolved);
     panel.replaceChildren();
+    // The safe dial on the steel door: the vault's signature motif, on every
+    // play frame — focused or not, solved or not.
+    const dial = document.createElement('span');
+    dial.className = 'vault-dial';
+    dial.setAttribute('aria-hidden', 'true');
+    panel.appendChild(dial);
     const label = document.createElement('div');
     label.className = 'vault-label';
+    // Cracking in progress: the label turns into the alarm — red pulse on the
+    // panel (CSS) + the risk spelled out below, so the player feels the +300
+    // is on the line. No score or timer rule changes; focus is free.
     label.textContent = round.vaultSolved
       ? `🔒 VAULT WORD CRACKED: ${vault.word} ✓ +${VAULT_WORD_BONUS}`
-      : `🔒 VAULT WORD · CRACK IT FOR +${VAULT_WORD_BONUS} BONUS`;
+      : round.vaultFocus
+        ? `🔒 CRACKING THE VAULT WORD… +${VAULT_WORD_BONUS} ON THE LINE`
+        : `🔒 VAULT WORD · CRACK IT FOR +${VAULT_WORD_BONUS} BONUS`;
     panel.appendChild(label);
     if (!round.vaultSolved) {
       const tilesBox = document.createElement('div');
@@ -180,7 +191,7 @@ export function createRenderer() {
       const foot = document.createElement('div');
       foot.className = 'vault-foot';
       foot.textContent = round.vaultFocus
-        ? 'TYPING HERE — press V or tap the main word to go back'
+        ? 'CRACKING… — one wrong vowel costs 3s and kills the Clean Getaway · press V to go back'
         : 'Press V or tap here to crack it — every vowel stolen';
       panel.appendChild(foot);
     }

@@ -55,6 +55,10 @@ export function stageShot(name, game) {
     const word = currentWord(game.round);
     game.playVowel(word.missing[0]);
     tick(game.round, 28);
+    // End on the Vault Word: focus is free (no score, no time), and the final
+    // frame shows the crack in progress — red pulsing panel, CRACKING label,
+    // risk line — so the cue is visible in the screenshot, not just in code.
+    game.focusVault();
     return;
   }
 

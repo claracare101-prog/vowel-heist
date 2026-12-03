@@ -1,1 +1,18 @@
-[{"name":"1-howto.jpg","query":"?shot=howto&seed=7"},{"name":"2-playing.jpg","query":"?shot=playing&seed=7"},{"name":"3-streak.jpg","query":"?shot=streak&seed=17"},{"name":"4-results.jpg","query":"?shot=results&seed=7"}]
+[
+  {
+    "name": "1-howto.jpg",
+    "query": "?shot=howto&seed=7"
+  },
+  {
+    "name": "2-playing.jpg",
+    "query": "?shot=playing&seed=939"
+  },
+  {
+    "name": "3-streak.jpg",
+    "query": "?shot=streak&seed=1906"
+  },
+  {
+    "name": "4-results.jpg",
+    "query": "?shot=results&seed=939"
+  }
+]

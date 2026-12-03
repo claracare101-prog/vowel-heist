@@ -114,6 +114,22 @@ export function createRenderer() {
       : '';
   }
 
+  function paintLoot(round) {
+    const box = el('loot');
+    box.replaceChildren();
+    if (!round.wordsSolved.length) return;
+    const cap = document.createElement('span');
+    cap.className = 'cap';
+    cap.textContent = 'RECOVERED THIS ROUND';
+    box.appendChild(cap);
+    for (const word of round.wordsSolved) {
+      const chip = document.createElement('span');
+      chip.className = 'chip';
+      chip.textContent = `${word} ✓`;
+      box.appendChild(chip);
+    }
+  }
+
   function paintPlay(round) {
     const word = currentWord(round);
     el('play-round').textContent =
@@ -123,6 +139,7 @@ export function createRenderer() {
     paintDots(round);
     paintHud(round);
     paintFeedback(round);
+    paintLoot(round);
   }
 
   function paintResults(round, best, isNewBest) {

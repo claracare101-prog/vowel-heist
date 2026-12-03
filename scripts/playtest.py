@@ -18,7 +18,7 @@ HOST = 'vowelheist.local'
 
 
 def state(page):
-    return page.evaluate("({screen: __vowelHeist.screen, score: __vowelHeist.score, timeLeft: __vowelHeist.timeLeft, streak: __vowelHeist.streak, missing: __vowelHeist.missing})")
+    return page.evaluate("({screen: __vowelHeist.screen, score: __vowelHeist.score, timeLeft: __vowelHeist.timeLeft, streak: __vowelHeist.streak, lockpicks: __vowelHeist.lockpicks, missing: __vowelHeist.missing})")
 
 
 def main():
@@ -80,6 +80,16 @@ def main():
         page.wait_for_timeout(100)
         assert state(page)['screen'] == 'play', state(page)
         print('pause/resume OK', flush=True)
+
+        # Lockpick with L: rescues the red slot, spends one of two, no points.
+        before = state(page)
+        assert before['lockpicks'] == 2, before
+        page.keyboard.press('l')
+        page.wait_for_timeout(120)
+        s = state(page)
+        assert s['lockpicks'] == 1 and s['score'] == before['score'] and s['streak'] == 0, s
+        assert 'picked' in page.evaluate("document.getElementById('tiles').innerHTML"), 'no picked tile'
+        print('lockpick key OK', s, flush=True)
 
         guard = 0
         while state(page)['screen'] == 'play' and guard < 60:

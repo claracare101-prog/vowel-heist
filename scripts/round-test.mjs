@@ -3,7 +3,7 @@
 // with the keyboard (one deliberate wrong vowel to check the penalty), finish
 // the round, and confirm zero console/page errors throughout.
 import { createRandom } from '../game/src/random.js';
-import { createRound, currentWord, ROUND_DONE, tick, typeVowel } from '../game/src/round.js';
+import { createRound, currentWord, ROUND_DONE, tick, typeVowel, useLockpick } from '../game/src/round.js';
 
 let failures = 0;
 function check(name, ok, detail = '') {
@@ -46,6 +46,53 @@ const slow = createRound(createRandom(11), 1);
 tick(slow, 60);
 check('timeout ends the round', slow.status === ROUND_DONE && slow.endReason === 'time');
 check('timeout marks words failed', slow.wordsFailed.length === 5, `failed=${slow.wordsFailed.length}`);
+
+// --- v6: lockpick + clean getaway -----------------------------------------
+
+// A lockpick reveals the next vowel for free: no points, streak kept.
+const pick = createRound(createRandom(7), 1);
+const pickWord = currentWord(pick);
+useLockpick(pick);
+check('lockpick reveals the next vowel', pickWord.slots[0] === 'picked' && pickWord.typed === 1, `slot=${pickWord.slots[0]}`);
+check('lockpick costs no points and keeps the streak', pick.score === 0 && pick.streak === 0, `score=${pick.score}`);
+check('lockpick spends one of two', pick.lockpicks === 1 && pick.lockpicksUsed === 1 && pick.vowelsPicked === 1);
+
+// A lockpick that finishes a word still pays the word bonus and the time bonus.
+const fin = createRound(createRandom(7), 1);
+const finWord = currentWord(fin);
+for (let i = 0; i < finWord.missing.length - 1; i += 1) typeVowel(fin, finWord.missing[finWord.typed]);
+useLockpick(fin);
+check('lockpick finishes a word and pays its bonus', fin.wordsSolved.includes('OPAL') && fin.score === 110, `score=${fin.score}`);
+check('lockpick keeps the streak through the finish', fin.streak === 1);
+
+// A lockpick rescues a slot left red by a wrong guess.
+const rescue = createRound(createRandom(7), 1);
+const rescueWord = currentWord(rescue);
+const rescueWrong = ['A', 'E', 'I', 'O', 'U'].find((v) => v !== rescueWord.missing[0]);
+typeVowel(rescue, rescueWrong);
+useLockpick(rescue);
+check('lockpick rescues a red slot', rescueWord.slots[0] === 'picked' && rescueWord.typed === 1);
+check('rescue keeps the miss counted', rescue.vowelsMissed === 1);
+
+// Out of lockpicks, a pick is a no-op.
+const dry = createRound(createRandom(7), 1);
+useLockpick(dry);
+useLockpick(dry);
+const drySnap = JSON.stringify([dry.score, dry.streak, dry.lockpicks, currentWord(dry).typed]);
+useLockpick(dry);
+check('empty lockpick is a no-op', JSON.stringify([dry.score, dry.streak, dry.lockpicks, currentWord(dry).typed]) === drySnap);
+
+// A clean round pays the +250 clean getaway; a round with a miss does not.
+const clean = createRound(createRandom(7), 1);
+let guard2 = 0;
+while (clean.status !== ROUND_DONE && guard2 < 200) {
+  const word = currentWord(clean);
+  if (!word) break;
+  typeVowel(clean, word.missing[word.typed]);
+  guard2 += 1;
+}
+check('clean round scores 1300 + 250 getaway', clean.score === 1550 && clean.cleanGetaway === true, `score=${clean.score}`);
+check('one-miss round pays no getaway', round.cleanGetaway === false, `score=${round.score}`);
 
 // Round 3 steals every vowel of a long word.
 const hard = createRound(createRandom(3), 3);

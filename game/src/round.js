@@ -2,6 +2,8 @@
 // Pure state and rules — no DOM here — so the same code drives real play and the
 // staged screenshot scenes.
 import {
+  CLEAN_GETAWAY_BONUS,
+  LOCKPICKS_PER_ROUND,
   POINTS_PER_VOWEL,
   POINTS_PER_WORD,
   ROUND_SECONDS,
@@ -47,12 +49,18 @@ export function createRound(rng, roundNumber) {
         hint: entry.h,
         masked: masked.masked,
         missing: masked.missing,
-        // One slot per stolen vowel: 'empty' | 'right' | 'wrong'.
+        // One slot per stolen vowel: 'empty' | 'right' | 'wrong' | 'picked'.
         slots: masked.missing.map(() => 'empty'),
         typed: 0,
       };
     }),
     wordIndex: 0,
+    // Lockpicks left this round: each one reveals the next vowel for free.
+    lockpicks: LOCKPICKS_PER_ROUND,
+    lockpicksUsed: 0,
+    vowelsPicked: 0,
+    // True when the round was solved with zero misses: the clean getaway paid.
+    cleanGetaway: false,
     // The letter of the most recent wrong guess, shown red on its slot.
     lastGuess: null,
     // The last miss of the round, kept on screen so the player sees what it cost.
@@ -129,6 +137,54 @@ export function typeVowel(round, letter) {
   return round.lastEvent;
 }
 
+/**
+ * Spend a lockpick: reveal the next missing vowel for free. No points, no
+ * streak step — the streak is kept exactly as it is — and it rescues a slot
+ * left red by a wrong guess. Finishing a word this way still pays the word
+ * bonus and the time bonus: the word is recovered. Out of lockpicks, or with
+ * nothing left to reveal, this is a no-op. Returns the feedback event.
+ * The decision is the point: burn a scarce pick on a hard word, or risk a
+ * guess and lose the streak — and a miss — to the clean getaway.
+ */
+export function useLockpick(round) {
+  if (round.status !== ROUND_PLAYING) return round.lastEvent;
+  const word = currentWord(round);
+  if (!word) return round.lastEvent;
+  const expected = word.missing[word.typed];
+  if (!expected) return round.lastEvent;
+  if (round.lockpicks <= 0) {
+    round.lastEvent = {
+      kind: 'info',
+      text: 'No lockpicks left — guess the vowel or lose the streak trying.',
+    };
+    return round.lastEvent;
+  }
+  round.lockpicks -= 1;
+  round.lockpicksUsed += 1;
+  round.vowelsPicked += 1;
+  round.lastGuess = null;
+  word.slots[word.typed] = 'picked';
+  word.typed += 1;
+  if (word.typed === word.missing.length) {
+    const mult = multiplierFor(round.streak);
+    const bonus = POINTS_PER_WORD * mult;
+    round.score += bonus;
+    round.timeLeft = Math.min(ROUND_SECONDS, round.timeLeft + TIME_BONUS_SECONDS);
+    round.wordsSolved.push(word.word);
+    round.lastEvent = {
+      kind: 'pick',
+      text: `🔓 Lockpick! ${expected} revealed — ${word.word} recovered! +${bonus} points, +${TIME_BONUS_SECONDS}s`,
+    };
+    advanceWord(round);
+  } else {
+    round.lastEvent = {
+      kind: 'pick',
+      text: `🔓 Lockpick! ${expected} revealed — free, but no points. ${round.lockpicks} left.`,
+    };
+  }
+  return round.lastEvent;
+}
+
 /** Move to the next word; when the last word is solved the round ends. */
 function advanceWord(round) {
   round.wordIndex += 1;
@@ -145,6 +201,12 @@ export function tick(round, seconds) {
 function endRound(round, reason) {
   round.status = ROUND_DONE;
   round.endReason = reason;
+  // A solved round with zero misses is a clean getaway: the crew left no
+  // trace, and the vault pays extra.
+  if (reason === 'solved' && round.vowelsMissed === 0) {
+    round.cleanGetaway = true;
+    round.score += CLEAN_GETAWAY_BONUS;
+  }
   const word = currentWord(round);
   if (word && reason === 'time') round.wordsFailed.push(word.word);
   for (let i = round.wordIndex + 1; i < round.words.length; i += 1) {

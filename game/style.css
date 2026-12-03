@@ -55,6 +55,8 @@
   .tile.blank.current { border-style: solid; border-color: var(--gold); animation: pulse 1s ease-in-out infinite; }
   @keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(245,197,66,.55); } 50% { box-shadow: 0 0 0 9px rgba(245,197,66,0); } }
   .tile.right { background: var(--green); border-color: var(--green); color: #062b16; }
+  /* Picked by a lockpick: gold, not green — the player did not guess it. */
+  .tile.picked { background: var(--gold); border-color: var(--gold); color: #241c00; }
   .tile.wrong { background: var(--red); border-color: var(--red); color: #fff; animation: shake .3s ease-in-out; }
   @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
   .tiles.small .tile { width: 52px; height: 62px; font-size: 36px; border-radius: 10px; }
@@ -117,10 +119,19 @@
     cursor: pointer; box-shadow: 0 4px 0 var(--line);
   }
   .vowel-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--line); }
+  /* The lockpick: a wide gold-outline key beside the vowel buttons. */
+  .lockpick-btn {
+    height: 84px; border-radius: 14px; border: 2px solid var(--gold-dim); background: rgba(245,197,66,.1);
+    color: var(--gold); font-size: 20px; font-weight: 800; font-family: inherit; letter-spacing: 1px;
+    padding: 0 22px; cursor: pointer; box-shadow: 0 4px 0 var(--gold-dim); white-space: nowrap;
+  }
+  .lockpick-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--gold-dim); }
+  .lockpick-btn:disabled { opacity: .4; cursor: default; transform: none; box-shadow: 0 4px 0 var(--gold-dim); }
   .feedback {
     margin-top: 22px; min-height: 34px; font-size: 21px; font-weight: 700; text-align: center;
   }
   .feedback.right { color: var(--green); }
+  .feedback.pick { color: var(--gold); }
   .feedback.wrong { color: var(--red); }
   .feedback.word { color: var(--gold); }
   .feedback.info { color: var(--muted); }
@@ -153,6 +164,7 @@
   .word-list li.solved { color: var(--green); }
   .word-list li.failed { color: var(--red); }
   .new-best { color: var(--gold); font-weight: 800; font-size: 19px; margin-top: 8px; letter-spacing: 1px; }
+  .clean-getaway { color: var(--gold); font-weight: 800; font-size: 19px; margin-top: 6px; letter-spacing: 1px; min-height: 24px; }
 
   /* ---------- pause overlay ---------- */
   #screen-pause { position: fixed; inset: 0; background: rgba(5,7,20,.82); z-index: 10; }

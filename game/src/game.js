@@ -3,8 +3,8 @@
 // rules and tells the renderer what to paint — nothing else.
 import { BEST_KEY } from './config.js';
 import { createRandom } from './random.js';
-import { createRound, currentWord, ROUND_DONE, tick, typeVowel } from './round.js';
-import { ACTION_CONFIRM, ACTION_PAUSE, createInput } from './input.js';
+import { createRound, currentWord, ROUND_DONE, tick, typeVowel, useLockpick } from './round.js';
+import { ACTION_CONFIRM, ACTION_LOCKPICK, ACTION_PAUSE, createInput } from './input.js';
 import {
   SCREEN_HOWTO,
   SCREEN_MENU,
@@ -114,8 +114,19 @@ export function createGame(options = {}) {
     }
   }
 
+  /** One lockpick: reveal the next vowel, repaint, end the round if it finished. */
+  function playLockpick() {
+    if (screen !== SCREEN_PLAY || !round) return;
+    useLockpick(round);
+    renderer.paintPlay(round);
+    if (round.status === ROUND_DONE) endRound();
+  }
+
   function handleActions() {
     const actions = input.takeActions();
+    if (actions & ACTION_LOCKPICK) {
+      if (screen === SCREEN_PLAY) playLockpick();
+    }
     if (actions & ACTION_PAUSE) {
       if (screen === SCREEN_PLAY) pauseGame();
       else if (screen === SCREEN_PAUSE) resumeGame();
@@ -152,6 +163,7 @@ export function createGame(options = {}) {
     else if (action === 'howto') goHowto();
     else if (action === 'menu') goMenu();
     else if (action === 'pause') pauseGame();
+    else if (action === 'lockpick') playLockpick();
     else if (action === 'resume') resumeGame();
     else if (action === 'next-round') startRound(roundNumber + 1);
   });
@@ -179,6 +191,7 @@ export function createGame(options = {}) {
     goHowto,
     goMenu,
     playVowel,
+    playLockpick,
     endRound,
   };
 }

@@ -51,7 +51,12 @@
       <div class="rule">
         <span class="num">3</span>
         <h3>Right is gold, wrong costs time</h3>
-        <p><span class="good">Green: +10 points.</span> Finish a word: <span class="good">+100 &times; streak, +4 seconds.</span> <span class="bad">Red: wrong vowel, &minus;3 seconds, streak gone.</span></p>
+        <p><span class="good">Green: +10 points.</span> Finish a word: <span class="good">+100 &times; streak, +4 seconds.</span> <span class="bad">Red: wrong vowel, &minus;3 seconds, streak gone.</span> No misses in a round: <span class="good">+250 Clean Getaway.</span></p>
+      </div>
+      <div class="rule">
+        <span class="num">4</span>
+        <h3>Stuck? Pick the lock</h3>
+        <p>Two <b>lockpicks</b> a round reveal the next vowel free — <b>no points, streak kept</b>. Burn one on the word that could cost you the Clean Getaway.</p>
       </div>
     </div>
     <div class="howto-example">
@@ -61,7 +66,7 @@
       </div>
       <div style="font-size:17px;color:var(--muted);">Type <b style="color:var(--text);">O</b> then <b style="color:var(--text);">E</b> &rarr; <b style="color:var(--gold);">COMPUTER</b> &nbsp;+100 points, +4 seconds</div>
     </div>
-    <div class="controls-line">Controls: <kbd>A</kbd><kbd>E</kbd><kbd>I</kbd><kbd>O</kbd><kbd>U</kbd> type a vowel &nbsp;&middot;&nbsp; <kbd>Enter</kbd> start &nbsp;&middot;&nbsp; <kbd>P</kbd> pause &nbsp;&middot;&nbsp; mouse: click the vowel buttons &nbsp;&middot;&nbsp; streak <b>&times;2 at 4 in a row, &times;3 at 8</b></div>
+    <div class="controls-line">Controls: <kbd>A</kbd><kbd>E</kbd><kbd>I</kbd><kbd>O</kbd><kbd>U</kbd> type a vowel &nbsp;&middot;&nbsp; <kbd>L</kbd> lockpick &nbsp;&middot;&nbsp; <kbd>Enter</kbd> start &nbsp;&middot;&nbsp; <kbd>P</kbd> pause &nbsp;&middot;&nbsp; mouse: click the vowel buttons &nbsp;&middot;&nbsp; streak <b>&times;2 at 4 in a row, &times;3 at 8</b></div>
     <div class="btn-row">
       <button class="btn btn-gold" data-action="start">&#9654; START THE HEIST</button>
       <button class="btn btn-ghost" data-action="menu">BACK TO MENU</button>
@@ -88,6 +93,7 @@
         <button class="vowel-btn" data-vowel="I">I</button>
         <button class="vowel-btn" data-vowel="O">O</button>
         <button class="vowel-btn" data-vowel="U">U</button>
+        <button class="lockpick-btn" id="lockpick-btn" data-action="lockpick">&#128272; LOCKPICK &times;2 (L)</button>
       </div>
       <div class="feedback info" id="feedback">Type the missing vowels, left to right.</div>
       <div class="last-miss" id="last-miss"></div>
@@ -103,6 +109,7 @@
     <div class="score-big" id="results-score">0</div>
     <div class="tagline" id="results-sub"></div>
     <div class="new-best" id="results-best"></div>
+    <div class="clean-getaway" id="results-bonus"></div>
     <div class="stats">
       <div class="stat"><div class="cap">WORDS SOLVED</div><div class="val" id="stat-words">0 / 5</div></div>
       <div class="stat"><div class="cap">VOWELS BACK</div><div class="val" id="stat-vowels">0</div></div>

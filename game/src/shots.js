@@ -53,10 +53,10 @@ export function stageShot(name, game) {
     return;
   }
 
-  // 'playing' (and any unknown name): one word solved, the next one vowel in,
-  // thirteen seconds already on the clock.
+  // 'playing' (and any unknown name): one word solved, the next word's first
+  // vowel opened with a lockpick — the gold tile and the x1 button show the
+  // mechanic in use — thirteen seconds already on the clock.
   solveCurrentWord(game);
-  const word = currentWord(game.round);
-  game.playVowel(word.missing[0]);
+  game.playLockpick();
   tick(game.round, 13);
 }

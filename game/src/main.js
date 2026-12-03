@@ -26,6 +26,10 @@ window.__vowelHeist = {
   get streak() {
     return game.round ? game.round.streak : 0;
   },
+  /** Lockpicks left this round (playtest hook). */
+  get lockpicks() {
+    return game.round ? game.round.lockpicks : 0;
+  },
   /** The current word's missing vowels, in order (playtest hook). */
   get missing() {
     const word = game.round?.words?.[game.round.wordIndex];

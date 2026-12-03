@@ -10,6 +10,12 @@ export const TIME_PENALTY_SECONDS = 3;
 export const POINTS_PER_VOWEL = 10;
 export const POINTS_PER_WORD = 100;
 
+/** Lockpicks per round: a scarce reveal for the vowel you cannot guess. */
+export const LOCKPICKS_PER_ROUND = 2;
+
+/** Bonus for a solved round with zero misses: the clean getaway. */
+export const CLEAN_GETAWAY_BONUS = 250;
+
 /** Streak of correct vowels needed before the multiplier steps up. */
 export const STREAK_FOR_X2 = 4;
 export const STREAK_FOR_X3 = 8;

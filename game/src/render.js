@@ -1,7 +1,7 @@
 // The renderer: every screen is plain DOM, painted from the game state. It owns
 // the tiles, the HUD numbers, the feedback banner and the results list — the game
 // loop never touches the DOM itself.
-import { VOWELS } from './config.js';
+import { CLEAN_GETAWAY_BONUS, VOWELS } from './config.js';
 import { currentWord, multiplierFor } from './round.js';
 import { secondsLeft, streakLabel, timeFraction, timerClass, wordProgress } from './hud.js';
 
@@ -49,6 +49,10 @@ export function createRenderer() {
       span.textContent = '_';
     } else if (state === 'right') {
       span.classList.add('right');
+      span.textContent = letter;
+    } else if (state === 'picked') {
+      // Revealed by a lockpick: gold, not green — the player did not guess it.
+      span.classList.add('picked');
       span.textContent = letter;
     } else if (state === 'wrong') {
       span.classList.add('wrong');
@@ -130,6 +134,12 @@ export function createRenderer() {
     }
   }
 
+  function paintLockpick(round) {
+    const button = el('lockpick-btn');
+    button.textContent = `🔓 LOCKPICK ×${round.lockpicks} (L)`;
+    button.disabled = round.lockpicks <= 0;
+  }
+
   function paintPlay(round) {
     const word = currentWord(round);
     el('play-round').textContent =
@@ -140,6 +150,7 @@ export function createRenderer() {
     paintHud(round);
     paintFeedback(round);
     paintLoot(round);
+    paintLockpick(round);
   }
 
   function paintResults(round, best, isNewBest) {
@@ -152,6 +163,9 @@ export function createRenderer() {
         ? `Every word recovered in round ${round.roundNumber}. The crew is getting bolder — next round steals more.`
         : `You recovered ${round.wordsSolved.length} of ${round.words.length} words before the clock ran out.`;
     el('results-best').textContent = isNewBest ? `★ NEW BEST SCORE: ${best} ★` : `Best score: ${best}`;
+    el('results-bonus').textContent = round.cleanGetaway
+      ? `★ CLEAN GETAWAY — no misses this round: +${CLEAN_GETAWAY_BONUS} bonus ★`
+      : '';
     el('stat-words').textContent = `${round.wordsSolved.length} / ${round.words.length}`;
     el('stat-vowels').textContent = String(round.vowelsRecovered);
     el('stat-streak').textContent = `x${multiplierFor(round.bestStreak)} · ${round.bestStreak}`;

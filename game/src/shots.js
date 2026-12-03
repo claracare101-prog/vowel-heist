@@ -29,7 +29,9 @@ export function stageShot(name, game) {
     return;
   }
 
-  game.startRound(1);
+  // Round 3 for the streak scene: longer words (6-8 letters) and every vowel
+  // stolen, so the frame shows the game's escalation, not just round 1.
+  game.startRound(name === 'streak' ? 3 : 1);
   if (name === 'results') {
     // A clean full round: every word solved, no misses.
     while (game.screen === 'play') solveCurrentWord(game);
@@ -37,8 +39,9 @@ export function stageShot(name, game) {
   }
 
   if (name === 'streak') {
-    // One early miss (red trace stays on screen), then clean play up to a x3
-    // streak: four words solved (eight vowels in a row), the fifth one vowel in.
+    // Round 3: one early miss (red trace stays on screen), then clean play up
+    // to a x3 streak — four longer words solved (all vowels stolen), the fifth
+    // one vowel in, twenty-eight seconds on the clock.
     game.playVowel(aWrongVowel(game));
     solveCurrentWord(game);
     solveCurrentWord(game);

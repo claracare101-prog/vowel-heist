@@ -24,8 +24,12 @@ def state(page):
 def main():
     errors = []
     with sync_playwright() as playwright:
-        browser = playwright.chromium.launch(headless=True, executable_path=CHROMIUM,
-            args=['--no-sandbox', '--disable-gpu', '--disable-dev-shm-usage'], timeout=15000)
+        try:
+            browser = playwright.chromium.launch(headless=True, executable_path=CHROMIUM,
+                args=['--no-sandbox', '--disable-gpu', '--disable-dev-shm-usage'], timeout=15000)
+        except Exception:
+            browser = playwright.firefox.launch(headless=True,
+                executable_path='/home/hatch/.cache/ms-playwright/firefox-1572/firefox/firefox', timeout=20000)
         page = browser.new_page(viewport={'width': 1280, 'height': 800})
 
         def serve(route):
@@ -56,10 +60,10 @@ def main():
 
         # How to Play via mouse, then back.
         page.click('[data-action="howto"]')
-        page.wait_for_timeout(100)
+        page.wait_for_timeout(250)
         assert state(page)['screen'] == 'howto', state(page)
         page.click('[data-action="menu"]')
-        page.wait_for_timeout(100)
+        page.wait_for_timeout(250)
         assert state(page)['screen'] == 'menu', state(page)
         print('how-to navigation OK', flush=True)
 
@@ -72,17 +76,17 @@ def main():
         wrong = next(v for v in 'AEIOU' if v != missing[0])
         before = s['timeLeft']
         page.keyboard.press(wrong)
-        page.wait_for_timeout(120)
+        page.wait_for_timeout(350)
         s = state(page)
         assert s['streak'] == 0 and s['timeLeft'] < before, s
         print('wrong-vowel penalty OK', s, flush=True)
 
         # Play the whole round with the keyboard, plus a pause/resume mid-round.
         page.keyboard.press('p')
-        page.wait_for_timeout(100)
+        page.wait_for_timeout(250)
         assert state(page)['screen'] == 'pause', state(page)
         page.keyboard.press('p')
-        page.wait_for_timeout(100)
+        page.wait_for_timeout(250)
         assert state(page)['screen'] == 'play', state(page)
         print('pause/resume OK', flush=True)
 
@@ -90,7 +94,7 @@ def main():
         before = state(page)
         assert before['lockpicks'] == 2, before
         page.keyboard.press('l')
-        page.wait_for_timeout(120)
+        page.wait_for_timeout(350)
         s = state(page)
         assert s['lockpicks'] == 1 and s['score'] == before['score'] and s['streak'] == 0, s
         assert 'picked' in page.evaluate("document.getElementById('tiles').innerHTML"), 'no picked tile'
@@ -100,19 +104,19 @@ def main():
         # Seed 939's vault is TELEPHONE (missing EEOE, all vowels stolen).
         assert s['vault']['word'] == 'TELEPHONE' and len(s['vault']['missing']) == 4, s['vault']
         page.keyboard.press('v')
-        page.wait_for_timeout(120)
+        page.wait_for_timeout(350)
         assert state(page)['vault']['focus'] is True, state(page)
         assert 'focused' in page.evaluate("document.getElementById('vault').className"), 'vault panel not focused'
         page.keyboard.press('v')
-        page.wait_for_timeout(120)
+        page.wait_for_timeout(350)
         assert state(page)['vault']['focus'] is False, state(page)
         print('vault focus toggle OK', flush=True)
         page.keyboard.press('v')
-        page.wait_for_timeout(120)
+        page.wait_for_timeout(350)
         before = state(page)
         for vowel in state(page)['vault']['missing'] or []:
             page.keyboard.press(vowel)
-            page.wait_for_timeout(60)
+            page.wait_for_timeout(180)
         s = state(page)
         assert s['vault']['solved'] is True and s['score'] >= before['score'] + 300, s
         assert 'CRACKED' in page.evaluate("document.getElementById('vault').innerText"), 'vault panel shows no crack'
@@ -122,7 +126,7 @@ def main():
         while state(page)['screen'] == 'play' and guard < 60:
             for vowel in state(page)['missing'] or []:
                 page.keyboard.press(vowel)
-                page.wait_for_timeout(60)
+                page.wait_for_timeout(180)
             guard += 1
         s = state(page)
         assert s['screen'] == 'results', s

@@ -38,6 +38,13 @@ node serve.ts
 
 Screenshots live in `screenshots/` (cover first: how-to-play, round in progress, ×3 streak, round results). `scripts/capture.py` retakes them from the live game.
 
+The original vowel smuggler in `game/art/thief.svg` wears a crooked red cap,
+a violet coat and a domino mask; the sack spells A E I O U in hand-drawn paths.
+The illustration appears in the real menu, instructions, play and results
+screens. It needs no fonts, external assets or network requests. On narrower
+windows it gives the word and controls the space. This v6.3 art revision keeps
+the v6.2 round rules and screenshot scenes intact.
+
 ## License
 
 MIT — see [LICENSE](LICENSE).

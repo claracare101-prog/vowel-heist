@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 180" fill="none">
+  <!-- Original Vowel Heist character: a velvet-coated vowel smuggler.
+       Authored as paths for this game, with no font or network dependency. -->
+  <ellipse cx="148" cy="165" rx="118" ry="9" fill="#080b1e"/>
+  <!-- angular moonlight and the brass lock the thief has just picked -->
+  <path d="M29 151 104 18 185 151Z" fill="#f5c542" opacity=".035"/>
+  <path d="m36 142 12-6 12 6v15H36Z" fill="#303861" stroke="#8290bc" stroke-width="2"/>
+  <path d="M41 136v-7a7 7 0 0 1 14 0" stroke="#c9a227" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="48" cy="148" r="2" fill="#f5c542"/>
+  <!-- the getaway: long knees, soft shoes, one foot still in the air -->
+  <path d="m115 118 22 7-20 23-15-5Z" fill="#202743" stroke="#647096" stroke-width="2"/>
+  <path d="m116 144-2 13-29 3q-6-4 2-8l13-4 4-8" fill="#090d22" stroke="#8290bc" stroke-width="2"/>
+  <path d="m137 116 21-2 9 28 19 5-3 10-32-5-15-22" fill="#202743" stroke="#647096" stroke-width="2"/>
+  <path d="m166 143 7 1 11-9q9-3 10 3l-8 19h-14" fill="#090d22" stroke="#8290bc" stroke-width="2"/>
+  <!-- coat tails, striped jersey and a deliberately oversized collar -->
+  <path d="m107 69 36-2q22 19 19 45l-6 18-30-7-27 3 6-31Z" fill="#4b3c79" stroke="#b29bcd" stroke-width="2"/>
+  <path d="m118 71 16 1 10 40-19 3Z" fill="#e4dfcb"/>
+  <path d="m120 80 17-2m-15 12 18-2m-16 13 19-2" stroke="#252844" stroke-width="5"/>
+  <path d="m110 70 11 1 4 18-18-8m33-12-7 3 11 17 6-10" fill="#6b5698" stroke="#b29bcd" stroke-width="1.5"/>
+  <path d="m151 83 20 22 23-5 4 11-32 10-27-22" fill="#4b3c79" stroke="#b29bcd" stroke-width="2" stroke-linejoin="round"/>
+  <path d="m192 100 12-4 10 5-1 7-16 3" fill="#e8b984" stroke="#f5d6a8" stroke-width="2"/>
+  <path d="m107 79-16 17 4 15 17-5 5 10-22 9q-10 0-13-12l-4-19 24-26" fill="#4b3c79" stroke="#b29bcd" stroke-width="2" stroke-linejoin="round"/>
+  <path d="m110 106 12-2 8 6-4 8-10-1" fill="#e8b984" stroke="#f5d6a8" stroke-width="2"/>
+  <!-- sly face, a tiny nose and the original crooked crimson watch cap -->
+  <path d="m108 33 33-3 13 20-5 14-18 11-22-11-9-20Z" fill="#e8b984" stroke="#f5d6a8" stroke-width="2"/>
+  <path d="m144 44 17 10-14 4" fill="#e8b984" stroke="#f5d6a8" stroke-width="2" stroke-linejoin="round"/>
+  <path d="m103 41 39-5 9 10-7 11-15-3-11 6-12-6Z" fill="#11152d"/>
+  <path d="m113 47 8-2m10-1 8-2" stroke="#fff1d0" stroke-width="3" stroke-linecap="round"/>
+  <path d="m132 63 8-3" stroke="#6e433f" stroke-width="2" stroke-linecap="round"/>
+  <path d="M99 37q-4-22 24-26l28 5-13 7 5 11" fill="#b84448" stroke="#f28673" stroke-width="2" stroke-linejoin="round"/>
+  <path d="m100 33 42-5 4 10-45 7Z" fill="#d65b53" stroke="#f28673" stroke-width="2"/>
+  <path d="m111 19 4 10m9-12 3 9" stroke="#f28673" stroke-width="2" opacity=".65"/>
+  <!-- the sack is full of the missing vowels: letterforms are paths -->
+  <path d="m203 80-12-14 19 4 15-9 1 21q34 14 31 52-1 23-35 24-38 0-39-24-1-31 20-54Z" fill="#bb8335" stroke="#f5c542" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="m199 81 28 1m-21-10 3 9m10-10-3 11" stroke="#704d28" stroke-width="3" stroke-linecap="round"/>
+  <path d="m188 124 8-20 8 20m-13-7h10M213 104h13m-13 0v20h13m-13-10h10M237 104v20" stroke="#fff0bc" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M207 140v-5q0-6 5-6t5 6v5q0 6-5 6t-5-6Zm20-10v11q0 5 5 5t5-5v-11" stroke="#fff0bc" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- a loose stolen vowel, almost dropped in the escape -->
+  <g transform="translate(262 95) rotate(14)">
+    <rect width="25" height="30" rx="4" fill="#f5c542" stroke="#fff0bc" stroke-width="1.5"/>
+    <path d="m6 23 6-16 6 16m-10-5h8" stroke="#27223b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <path d="m267 80 3-8m10 13 7-4m-20 56 3 7" stroke="#f5c542" stroke-width="2" stroke-linecap="round"/>
+</svg>

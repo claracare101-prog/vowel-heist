@@ -59,7 +59,7 @@ def main():
             info = page.evaluate("({ready: document.documentElement.dataset.ready, screen: __vowelHeist.screen, score: __vowelHeist.score, timeLeft: __vowelHeist.timeLeft, streak: __vowelHeist.streak})")
             print(name, info, flush=True)
             output = ROOT / 'screenshots' / name
-            page.screenshot(path=str(output), type='jpeg', quality=88)
+            output.write_bytes(page.screenshot(type='jpeg', quality=88, animations='disabled', timeout=20000))
             print(output.name, output.stat().st_size, flush=True)
         print('ERRORS', json.dumps(errors), flush=True)
         browser.close()
